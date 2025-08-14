@@ -1,0 +1,36 @@
+name: Build Windows 32-bit EXE
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-win32:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup 32-bit Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: 'x86'
+
+      - name: Install PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --upgrade pyinstaller
+
+      - name: Build EXE (onefile, console)
+        run: |
+          pyinstaller --noconfirm --clean --onefile --console --name ScreenshotHistoryMover scripts/move_screenshots_to_history.py
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScreenshotHistoryMover-win32
+          path: dist/ScreenshotHistoryMover.exe
+          if-no-files-found: error
